@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAREM GÜNDELİKLERİ</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{font-family: 'Montserrat', sans-serif; background: linear-gradient(135deg,#fceabb,#f8b500); margin:0; display:flex; flex-direction:column; align-items:center;}
+h2,h3{margin:5px 0;}
+input, textarea{padding:10px; margin:5px 0; width:90%; max-width:300px; border-radius:8px; border:1px solid #ccc;}
+button{padding:10px 15px; border-radius:25px; border:none; background:#ff5e5e; color:white; cursor:pointer; margin:5px; transition:0.2s;}
+button:hover{opacity:0.8;}
+#mainPage{display:none; width:95%; max-width:900px;}
+#topBar{display:flex; justify-content:space-between; align-items:center; padding:10px; background:rgba(255,255,255,0.7); border-radius:15px; margin-bottom:10px;}
+#userGrid{display:flex; flex-wrap:wrap; justify-content:center;}
+.userCard{width:45%; margin:5px; padding:10px; border-radius:15px; background:white; box-shadow:0 2px 10px rgba(0,0,0,0.2); cursor:pointer; transition:0.2s; display:flex; align-items:center;}
+.userCard:hover{transform:scale(1.03); box-shadow:0 4px 15px rgba(0,0,0,0.3);}
+.userPP{width:35px; height:35px; border-radius:50%; object-fit:cover; margin-right:10px; border:1px solid #aaa;}
+#dmPopup{position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:white; padding:10px; border-radius:15px; width:90%; max-width:400px; max-height:500px; display:none; box-shadow:0 2px 20px rgba(0,0,0,0.3); display:flex; flex-direction:column;}
+#dmMessages{flex:1; overflow-y:auto; border:1px solid #ccc; margin:5px 0; padding:5px; border-radius:10px; background:#f9f9f9; display:flex; flex-direction:column;}
+.message{margin:5px; padding:5px 10px; border-radius:15px; max-width:70%; display:flex; align-items:center;}
+.fromMe{background:#90caf9; align-self:flex-end;}
+.fromOther{background:#ffcc80; align-self:flex-start;}
+.msgPP{width:25px; height:25px; border-radius:50%; margin-right:5px;}
+#profilePage{display:none; width:95%; max-width:500px; margin-top:20px;}
+#profilePhoto{width:100px; height:100px; border-radius:50%; object-fit:cover; margin:10px 0;}
+#profileDecor{width:100%; height:50px; margin:10px 0; border-radius:15px; background:rgba(255,255,255,0.5);}
+#adminPanel{display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:white; padding:15px; border-radius:15px; box-shadow:0 2px 20px rgba(0,0,0,0.4); max-width:400px; width:90%; max-height:400px; overflow-y:auto;}
+#adminPanel h3{margin-top:0;}
+#groupChat{display:none; width:100%; max-width:800px; background:rgba(255,255,255,0.7); border-radius:15px; padding:10px; margin-bottom:10px; display:flex; flex-direction:column;}
+#groupMessages{flex:1; overflow-y:auto; border:1px solid #ccc; border-radius:10px; padding:5px; height:200px; background:#f9f9f9; margin-bottom:5px;}
+.groupMsg{margin:5px; padding:5px 10px; border-radius:15px; max-width:70%; display:flex; align-items:center;}
+.groupMe{background:#90caf9; align-self:flex-end;}
+.groupOther{background:#ffcc80; align-self:flex-start;}
+.groupPP{width:25px; height:25px; border-radius:50%; margin-right:5px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <h2>HAREM GÜNDELİKLERİ</h2>
+  <input type="text" id="username" placeholder="Kullanıcı Adı">
+  <input type="password" id="password" placeholder="Şifre">
+  <button id="loginBtn">Giriş Yap</button>
+  <p id="loginError" style="color:red;"></p>
+</div>
+
+<!-- ANA SAYFA -->
+<div id="mainPage">
+  <div id="topBar">
+    <span id="displayName"></span>
+    <div>
+      <button id="settingsBtn">Ayarlar</button>
+      <button id="chatToggleBtn">Chat</button>
+      <button id="adminBtn" style="display:none;">Admin Paneli</button>
+      <button id="logoutBtn">Çıkış</button>
+    </div>
+  </div>
+
+  <!-- Grup Chat -->
+  <div id="groupChat">
+    <div id="groupMessages"></div>
+    <input type="text" id="groupInput" placeholder="Herkese mesaj yaz...">
+    <button id="groupSend">Gönder</button>
+  </div>
+
+  <div id="userGrid"></div>
+</div>
+
+<!-- DM POPUP -->
+<div id="dmPopup">
+  <h3 id="dmTitle"></h3>
+  <div id="dmMessages"></div>
+  <input type="text" id="dmInput" placeholder="Mesaj yaz...">
+  <button id="dmSend">Gönder</button>
+  <button id="dmClose">Kapat</button>
+</div>
+
+<!-- PROFİL SAYFASI -->
+<div id="profilePage">
+  <h3 id="profileName"></h3>
+  <img id="profilePhoto" src="" alt="Fotoğraf">
+  <input type="file" id="photoUpload">
+  <div id="profileDecor"></div>
+  <input type="color" id="bgColorPicker">
+  <button id="backToMain">Ana Ekrana Dön</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+  <h3>Admin Paneli</h3>
+  <div id="adminUsers"></div>
+  <button id="closeAdmin">Kapat</button>
+</div>
+
+<script>
+// Kullanıcılar ve şifreler
+const users = [
+  {name:"İsra", pass:"isr1234", photo:""},
+  {name:"Melek (Z1 TÜRKÇE)", pass:"z1", photo:""},
+  {name:"Azer", pass:"boss321", admin:true, photo:""},
+  {name:"Zeynep", pass:"azer1234", photo:""},
+  {name:"Hayru", pass:"chatgpt", photo:""},
+  {name:"Melek(ryeoun)", pass:"mlk", photo:""},
+  {name:"Deniz(queen)", pass:"sea", photo:""},
+  {name:"Deniz(gay)", pass:"kerem9", photo:""},
+  {name:"Aydan", pass:"aydosss", photo:""},
+  {name:"Hira", pass:"star", photo:""},
+  {name:"Zumra", pass:"zmrr", photo:""},
+  {name:"İlayda", pass:"urusbu", photo:""},
+  {name:"Fatime", pass:"woomin", photo:""},
+  {name:"Yusuf", pass:"rodrigo", photo:""},
+  {name:"Sevinc", pass:"kento", photo:""},
+  {name:"Eliya", pass:"elosss", photo:""},
+  {name:"Beyza", pass:"siyah", photo:""},
+  {name:"Hilal", pass:"köpek", photo:""},
+  {name:"Azra", pass:"azradiva", photo:""},
+  {name:"Sümeyye", pass:"sümeç", photo:""},
+  {name:"Enise", pass:"enos", photo:""}
+];
+
+let currentUser=null;
+let chats={};
+let groupMessages=[];
+const GROUP_LIMIT=116;
+
+// DOM
+const loginPage=document.getElementById("loginPage");
+const mainPage=document.getElementById("mainPage");
+const profilePage=document.getElementById("profilePage");
+const dmPopup=document.getElementById("dmPopup");
+const adminPanel=document.getElementById("adminPanel");
+const groupChat=document.getElementById("groupChat");
+
+// LOGIN
+document.getElementById("loginBtn").addEventListener("click",()=>{
+  const username=document.getElementById("username").value.trim();
+  const password=document.getElementById("password").value.trim();
+  const user=users.find(u=>u.name===username && u.pass===password);
+  if(user){
+    currentUser=user;
+    loginPage.style.display="none";
+    mainPage.style.display="block";
+    document.getElementById("displayName").innerText=currentUser.name;
+    renderUsers();
+    if(currentUser.admin) document.getElementById("adminBtn").style.display="inline-block";
+  }else{
+    document.getElementById("loginError").innerText="Kullanıcı adı veya şifre hatalı!";
+  }
+});
+
+// Kullanıcı kartları
+function renderUsers(){
+  const grid=document.getElementById("userGrid");
+  grid.innerHTML="";
+  users.forEach(u=>{
+    if(u.name===currentUser.name) return;
+    const div=document.createElement("div");
+    div.className="userCard";
+    const img=document.createElement("img");
+    img.className="userPP";
+    img.src=u.photo || "https://via.placeholder.com/35";
+    div.appendChild(img);
+    const span=document.createElement("span");
+    span.innerText=u.name;
+    div.appendChild(span);
+    div.addEventListener("click",()=>openDM(u.name));
+    grid.appendChild(div);
+  });
+}
+
+// DM
+function openDM(toUser){
+  dmPopup.style.display="flex";
+  document.getElementById("dmTitle").innerText=toUser;
+  loadDM(toUser);
+}
+document.getElementById("dmClose").addEventListener("click",()=>dmPopup.style.display="none");
+document.getElementById("dmSend").addEventListener("click",()=>{
+  const text=document.getElementById("dmInput").value.trim();
+  const to=document.getElementById("dmTitle").innerText;
+  if(text==="") return;
+  const key=[currentUser.name,to].sort().join("_");
+  if(!chats[key]) chats[key]=[];
+  chats[key].push({from:currentUser.name,text});
+  document.getElementById("dmInput").value="";
+  loadDM(to);
+});
+function loadDM(to){
+  const key=[currentUser.name,to].sort().join("_");
+  const msgs=chats[key]||[];
+  const container=document.getElementById("dmMessages");
+  container.innerHTML="";
+  msgs.forEach(m=>{
+    const div=document.createElement("div");
+    div.className="message "+(m.from===currentUser.name?"fromMe":"fromOther");
+    const img=document.createElement("img");
+    img.className="msgPP";
+    img.src=users.find(u=>u.name===m.from).photo||"https://via.placeholder.com/25";
+    div.appendChild(img);
+    const span=document.createElement("span");
+    span.innerText=m.text;
+    div.appendChild(span);
+    container.appendChild(div);
+  });
+  container.scrollTop=container.scrollHeight;
+}
+
+// Grup chat toggle
+document.getElementById("chatToggleBtn").addEventListener("click",()=>{
+  if(groupChat.style.display==="none") groupChat.style.display="flex";
+  else groupChat.style.display="none";
+});
+const groupContainer=document.getElementById("groupMessages");
+document.getElementById("groupSend").addEventListener("click",()=>{
+  const text=document.getElementById("groupInput").value.trim();
+  if(text==="") return;
+  groupMessages.push({from:currentUser.name,text});
+  if(groupMessages.length>GROUP_LIMIT) groupMessages.shift();
+  document.getElementById("groupInput").value="";
+  renderGroup();
+});
+function renderGroup(){
+  groupContainer.innerHTML="";
+  groupMessages.forEach(m=>{
+    const div=document.createElement("div");
+    div.className="groupMsg "+(m.from===currentUser.name?"groupMe":"groupOther");
+    const img=document.createElement("img");
+    img.className="groupPP";
+    img.src=users.find(u=>u.name===m.from).photo||"https://via.placeholder.com/25";
+    div.appendChild(img);
+    const span=document.createElement("span");
+    span.innerText=`${m.from}: ${m.text}`;
+    div.appendChild(span);
+    groupContainer.appendChild(div);
+  });
+  groupContainer.scrollTop=groupContainer.scrollHeight;
+}
+
+// Profil
+document.getElementById("photoUpload").addEventListener("change",e=>{
+  const reader=new FileReader();
+  reader.onload=()=>{
+    document.getElementById("profilePhoto").src=reader.result;
+    currentUser.photo=reader.result;
+  };
+  reader.readAsDataURL(e.target.files[0]);
+});
+document.getElementById("bgColorPicker").addEventListener("input",e=>{
+  document.getElementById("profileDecor").style.backgroundColor=e.target.value;
+});
+document.getElementById("settingsBtn").addEventListener("click",()=>{
+  profilePage.style.display="block";
+  mainPage.style.display="none";
+  document.getElementById("profileName").innerText=currentUser.name;
+});
+document.getElementById("backToMain").addEventListener("click",()=>{
+  profilePage.style.display="none";
+  mainPage.style.display="block";
+});
+
+// Logout
+document.getElementById("logoutBtn").addEventListener("click",()=>{
+  currentUser=null;
+  loginPage.style.display="flex";
+  mainPage.style.display="none";
+  document.getElementById("adminBtn").style.display="none";
+});
+
+// Admin paneli
+document.getElementById("adminBtn").addEventListener("click",()=>{
+  adminPanel.style.display="block";
+  const container=document.getElementById("adminUsers");
+  container.innerHTML="";
+  users.forEach(u=>{
+    const p=document.createElement("p");
+    p.innerText=`${u.name} : ${u.pass}`;
+    container.appendChild(p);
+  });
+});
+document.getElementById("closeAdmin").addEventListener("click",()=>adminPanel.style.display="none");
+
+</script>
+</body>
+</html>
